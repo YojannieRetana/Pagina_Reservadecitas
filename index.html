@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Reservas - Barber Studio</title>
+</head>
+
+<body style="margin:0;
+background-image:url('fondo.jpg');
+background-size:cover;
+background-position:center;
+background-attachment:fixed;
+font-family:Arial;">
+
+<div style="background:rgba(0,0,0,0.85);
+min-height:100vh;
+padding:40px;
+text-align:center;
+color:white;">
+
+<img src="logo.png" width="150"><br><br>
+
+<h1>BARBER STUDIO</h1>
+<p>Horario 9 AM - 7 PM</p>
+
+<div style="background:white;
+color:black;
+width:350px;
+margin:auto;
+padding:20px;
+border-radius:10px;">
+
+<form onsubmit="guardarReserva(event)">
+
+<input type="text" id="nombre" placeholder="Nombre" required style="width:90%; padding:8px;"><br><br>
+
+<input type="tel" id="telefono" placeholder="Telefono" required style="width:90%; padding:8px;"><br><br>
+
+<input type="date"
+id="fecha"
+min="2026-01-01"
+max="2026-12-31"
+required
+style="width:90%; padding:8px;"><br><br>
+
+<select id="hora" required style="width:95%; padding:8px;">
+<option value="">Seleccione hora</option>
+<option>9 AM</option>
+<option>10 AM</option>
+<option>11 AM</option>
+<option>12 PM</option>
+<option>1 PM</option>
+<option>2 PM</option>
+<option>3 PM</option>
+<option>4 PM</option>
+<option>5 PM</option>
+<option>6 PM</option>
+<option>7 PM</option>
+</select><br><br>
+
+<button type="submit"
+style="background:black;color:white;padding:10px 20px;border:none;">
+Reservar
+</button>
+
+</form>
+
+</div>
+</div>
+
+<script>
+
+function limpiarVencidas(reservas){
+var hoy = new Date();
+hoy.setHours(0,0,0,0);
+return reservas.filter(r => new Date(r.fecha) >= hoy);
+}
+
+function guardarReserva(e){
+e.preventDefault();
+
+var nombre = document.getElementById("nombre").value;
+var telefono = document.getElementById("telefono").value;
+var fecha = document.getElementById("fecha").value;
+var hora = document.getElementById("hora").value;
+
+if(new Date(fecha).getFullYear() != 2026){
+alert("Solo se permiten reservas del año 2026");
+return;
+}
+
+if(hora == ""){
+alert("Seleccione una hora");
+return;
+}
+
+var reservas = JSON.parse(localStorage.getItem("reservas")) || [];
+reservas = limpiarVencidas(reservas);
+
+var contador = reservas.filter(r => r.fecha===fecha && r.hora===hora).length;
+
+if(contador >= 1){
+alert("Ya hay 1 una persona con reserva en esa hora");
+return;
+}
+
+reservas.push({nombre, telefono, fecha, hora});
+localStorage.setItem("reservas", JSON.stringify(reservas));
+
+var mensaje = "Nueva reserva:%0A%0A"+
+"Nombre: "+nombre+"%0A"+
+"Telefono: "+telefono+"%0A"+
+"Fecha: "+fecha+"%0A"+
+"Hora: "+hora;
+
+var numero = "50661976193"; 
+
+window.open("https://wa.me/"+numero+"?text="+mensaje);
+
+alert("Reserva realizada correctamente");
+e.target.reset();
+}
+
+</script>
+
+</body>
+</html>
